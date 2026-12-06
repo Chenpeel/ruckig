@@ -8,7 +8,7 @@ if __name__ == '__main__':
     inp = InputParameter(3)
     out = OutputParameter(3)
 
-    # Set input parameters
+    # Set teleop parameters
     inp.current_position = [0.0, 0.0, 0.5]
     inp.current_velocity = [0.0, -2.2, -0.5]
     inp.current_acceleration = [0.0, 2.5, -0.5]

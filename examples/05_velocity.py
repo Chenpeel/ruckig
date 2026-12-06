@@ -4,7 +4,7 @@ from ruckig import InputParameter, OutputParameter, Result, Ruckig, ControlInter
 
 
 if __name__ == '__main__':
-    # Create instances: the Ruckig OTG as well as input and output parameters
+    # Create instances: the Ruckig OTG as well as teleop and output parameters
     otg = Ruckig(3, 0.01)  # DoFs, control cycle
     inp = InputParameter(3)
     out = OutputParameter(3)

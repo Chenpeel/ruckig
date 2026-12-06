@@ -27,7 +27,7 @@ if __name__ == '__main__':
     # Calculate the trajectory in an offline manner
     result = otg.calculate(inp, trajectory)
     if result == Result.ErrorInvalidInput:
-        raise Exception('Invalid input!')
+        raise Exception('Invalid teleop!')
 
     print(f'Trajectory duration: {trajectory.duration:0.4f} [s]')
 

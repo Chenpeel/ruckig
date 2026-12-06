@@ -82,71 +82,71 @@ public:
     explicit WaypointsCalculator(size_t dofs, size_t): degrees_of_freedom(dofs) { }
 
     template<bool throw_error>
-    Result calculate(const InputParameter<DOFs, CustomVector>& input, Trajectory<DOFs, CustomVector>& traj, double, bool& was_interrupted) {
+    Result calculate(const InputParameter<DOFs, CustomVector>& teleop, Trajectory<DOFs, CustomVector>& traj, double, bool& was_interrupted) {
         std::cout << "[ruckig] calculate trajectory via cloud API." << std::endl;
 
         nlohmann::json params;
-        params["degrees_of_freedom"] = input.degrees_of_freedom;
-        vector_to_json<Vector<double>>(params["current_position"], input.current_position);
-        vector_to_json<Vector<double>>(params["current_velocity"], input.current_velocity);
-        vector_to_json<Vector<double>>(params["current_acceleration"], input.current_acceleration);
-        vector_to_json<Vector<double>>(params["target_position"], input.target_position);
-        vector_to_json<Vector<double>>(params["target_velocity"], input.target_velocity);
-        vector_to_json<Vector<double>>(params["target_acceleration"], input.target_acceleration);
-        vector_to_json<Vector<double>>(params["max_velocity"], input.max_velocity);
-        vector_to_json<Vector<double>>(params["max_acceleration"], input.max_acceleration);
-        vector_to_json<Vector<double>>(params["max_jerk"], input.max_jerk);
-        if (input.min_velocity) {
-            vector_to_json<Vector<double>>(params["min_velocity"], input.min_velocity.value());
+        params["degrees_of_freedom"] = teleop.degrees_of_freedom;
+        vector_to_json<Vector<double>>(params["current_position"], teleop.current_position);
+        vector_to_json<Vector<double>>(params["current_velocity"], teleop.current_velocity);
+        vector_to_json<Vector<double>>(params["current_acceleration"], teleop.current_acceleration);
+        vector_to_json<Vector<double>>(params["target_position"], teleop.target_position);
+        vector_to_json<Vector<double>>(params["target_velocity"], teleop.target_velocity);
+        vector_to_json<Vector<double>>(params["target_acceleration"], teleop.target_acceleration);
+        vector_to_json<Vector<double>>(params["max_velocity"], teleop.max_velocity);
+        vector_to_json<Vector<double>>(params["max_acceleration"], teleop.max_acceleration);
+        vector_to_json<Vector<double>>(params["max_jerk"], teleop.max_jerk);
+        if (teleop.min_velocity) {
+            vector_to_json<Vector<double>>(params["min_velocity"], teleop.min_velocity.value());
         }
-        if (input.min_acceleration) {
-            vector_to_json<Vector<double>>(params["min_acceleration"], input.min_acceleration.value());
+        if (teleop.min_acceleration) {
+            vector_to_json<Vector<double>>(params["min_acceleration"], teleop.min_acceleration.value());
         }
-        if (!input.intermediate_positions.empty()) {
-            double_vector_to_json<Vector<double>>(params["intermediate_positions"], input.intermediate_positions);
+        if (!teleop.intermediate_positions.empty()) {
+            double_vector_to_json<Vector<double>>(params["intermediate_positions"], teleop.intermediate_positions);
         }
-        if (input.per_section_max_velocity) {
-            double_vector_to_json<Vector<double>>(params["per_section_max_velocity"], input.per_section_max_velocity.value());
+        if (teleop.per_section_max_velocity) {
+            double_vector_to_json<Vector<double>>(params["per_section_max_velocity"], teleop.per_section_max_velocity.value());
         }
-        if (input.per_section_max_acceleration) {
-            double_vector_to_json<Vector<double>>(params["per_section_max_acceleration"], input.per_section_max_acceleration.value());
+        if (teleop.per_section_max_acceleration) {
+            double_vector_to_json<Vector<double>>(params["per_section_max_acceleration"], teleop.per_section_max_acceleration.value());
         }
-        if (input.per_section_max_jerk) {
-            double_vector_to_json<Vector<double>>(params["per_section_max_jerk"], input.per_section_max_jerk.value());
+        if (teleop.per_section_max_jerk) {
+            double_vector_to_json<Vector<double>>(params["per_section_max_jerk"], teleop.per_section_max_jerk.value());
         }
-        if (input.per_section_min_velocity) {
-            double_vector_to_json<Vector<double>>(params["per_section_min_velocity"], input.per_section_min_velocity.value());
+        if (teleop.per_section_min_velocity) {
+            double_vector_to_json<Vector<double>>(params["per_section_min_velocity"], teleop.per_section_min_velocity.value());
         }
-        if (input.per_section_min_acceleration) {
-            double_vector_to_json<Vector<double>>(params["per_section_min_acceleration"], input.per_section_min_acceleration.value());
+        if (teleop.per_section_min_acceleration) {
+            double_vector_to_json<Vector<double>>(params["per_section_min_acceleration"], teleop.per_section_min_acceleration.value());
         }
-        if (input.max_position) {
-            vector_to_json<Vector<double>>(params["max_position"], input.max_position.value());
+        if (teleop.max_position) {
+            vector_to_json<Vector<double>>(params["max_position"], teleop.max_position.value());
         }
-        if (input.min_position) {
-            vector_to_json<Vector<double>>(params["min_position"], input.min_position.value());
+        if (teleop.min_position) {
+            vector_to_json<Vector<double>>(params["min_position"], teleop.min_position.value());
         }
-        vector_to_json<Vector<bool>>(params["enabled"], input.enabled);
-        params["control_interface"] = input.control_interface;
-        params["synchronization"] = input.synchronization;
-        params["duration_discretization"] = input.duration_discretization;
-        if (input.per_dof_control_interface) {
-            vector_to_json<Vector<ControlInterface>>(params["per_dof_control_interface"], input.per_dof_control_interface.value());
+        vector_to_json<Vector<bool>>(params["enabled"], teleop.enabled);
+        params["control_interface"] = teleop.control_interface;
+        params["synchronization"] = teleop.synchronization;
+        params["duration_discretization"] = teleop.duration_discretization;
+        if (teleop.per_dof_control_interface) {
+            vector_to_json<Vector<ControlInterface>>(params["per_dof_control_interface"], teleop.per_dof_control_interface.value());
         }
-        if (input.per_dof_synchronization) {
-            vector_to_json<Vector<Synchronization>>(params["per_dof_synchronization"], input.per_dof_synchronization.value());
+        if (teleop.per_dof_synchronization) {
+            vector_to_json<Vector<Synchronization>>(params["per_dof_synchronization"], teleop.per_dof_synchronization.value());
         }
-        if (input.minimum_duration) {
-            params["minimum_duration"] = input.minimum_duration.value();
+        if (teleop.minimum_duration) {
+            params["minimum_duration"] = teleop.minimum_duration.value();
         }
-        if (input.per_section_minimum_duration) {
-            vector_to_json<std::vector<double>>(params["per_section_minimum_duration"], input.per_section_minimum_duration.value());
+        if (teleop.per_section_minimum_duration) {
+            vector_to_json<std::vector<double>>(params["per_section_minimum_duration"], teleop.per_section_minimum_duration.value());
         }
 
         const auto result = client.post(params, throw_error);
 
         was_interrupted = false;
-        traj.degrees_of_freedom = input.degrees_of_freedom;
+        traj.degrees_of_freedom = teleop.degrees_of_freedom;
         traj.resize(result["profiles"].size() - 1);
 
         traj.continue_calculation_counter = 0;

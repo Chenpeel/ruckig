@@ -8,9 +8,9 @@ VelocitySecondOrderStep1::VelocitySecondOrderStep1(double v0, double vf, double 
     vd = vf - v0;
 }
 
-bool VelocitySecondOrderStep1::get_profile(const Profile& input, Block& block) {
+bool VelocitySecondOrderStep1::get_profile(const Profile& teleop, Block& block) {
     auto& p = block.p_min;
-    p.set_boundary(input);
+    p.set_boundary(teleop);
 
     const double af = (vd > 0) ? _aMax : _aMin;
     p.t[0] = 0;

@@ -4,12 +4,12 @@ from ruckig import InputParameter, OutputParameter, Result, Ruckig
 
 
 if __name__ == '__main__':
-    # Create instances: the Ruckig OTG as well as input and output parameters
+    # Create instances: the Ruckig OTG as well as teleop and output parameters
     otg = Ruckig(3, 0.01)  # DoFs, control cycle
     inp = InputParameter(3)
     out = OutputParameter(3)
 
-    # Set input parameters
+    # Set teleop parameters
     inp.current_position = [0.0, 0.0, 0.5]
     inp.current_velocity = [0.0, -2.2, -0.5]
     inp.current_acceleration = [0.0, 2.5, -0.5]

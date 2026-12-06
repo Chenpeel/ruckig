@@ -8,9 +8,9 @@ PositionFirstOrderStep1::PositionFirstOrderStep1(double p0, double pf, double vM
     pd = pf - p0;
 }
 
-bool PositionFirstOrderStep1::get_profile(const Profile& input, Block& block) {
+bool PositionFirstOrderStep1::get_profile(const Profile& teleop, Block& block) {
     auto& p = block.p_min;
-    p.set_boundary(input);
+    p.set_boundary(teleop);
 
     const double vf = (pd > 0) ? _vMax : _vMin;
     p.t[0] = 0;

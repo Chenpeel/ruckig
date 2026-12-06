@@ -32,12 +32,12 @@ def model_sinus(t, ramp_vel=0.4):
 
 
 if __name__ == '__main__':
-    # Create instances: the Trackig OTG as well as input and output parameters
+    # Create instances: the Trackig OTG as well as teleop and output parameters
     inp = InputParameter(1)
     out = OutputParameter(inp.degrees_of_freedom)
     otg = Trackig(inp.degrees_of_freedom, 0.01)
 
-    # Set input parameters
+    # Set teleop parameters
     inp.current_position = [0.0]
     inp.current_velocity = [0.0]
     inp.current_acceleration = [0.0]

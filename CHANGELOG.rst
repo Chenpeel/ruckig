@@ -65,7 +65,7 @@ Forthcoming
 * fix python 3.10 deployment
 * Merge branch 'master' of github.com:pantor/ruckig
 * bump to 0.7.0
-* allow user to force new computation for the same input (`#132 <https://github.com/pantor/ruckig/issues/132>`_)
+* allow user to force new computation for the same teleop (`#132 <https://github.com/pantor/ruckig/issues/132>`_)
   * allow user to force computation again
   Otherwise sending the same target with non-zero min_duration
   multiple times in a control loop will not trigger a new trajectory.
@@ -166,7 +166,7 @@ Forthcoming
 * refactor integrate to utils
 * prepare accel phase
 * use dynamic dofs const
-* improve input validation
+* improve teleop validation
 * clean up CD
 * Contributors: pantor
 
@@ -290,7 +290,7 @@ Forthcoming
   * add readme
   * improve readme
   * fix grammar
-* add tests for invalid input
+* add tests for invalid teleop
 * add offline trajectory generation
 * add paren to get time at position
 * add get_first_time_at_position method

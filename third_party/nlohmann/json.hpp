@@ -3011,7 +3011,7 @@ static void unescape(StringType& s)
 }  // namespace detail
 NLOHMANN_JSON_NAMESPACE_END
 
-// #include <nlohmann/detail/input/position_t.hpp>
+// #include <nlohmann/detail/teleop/position_t.hpp>
 //     __ _____ _____ _____
 //  __|  |   __|     |   | |  JSON for Modern C++
 // |  |  |__   |  |  | | | |  version 3.11.3
@@ -4498,9 +4498,9 @@ class parse_error : public exception
     /*!
     @brief byte index of the parse error
 
-    The byte index of the last read character in the input file.
+    The byte index of the last read character in the teleop file.
 
-    @note For an input with n bytes, 1 is the index of the first character and
+    @note For an teleop with n bytes, 1 is the index of the first character and
           n+1 is the index of the terminating null byte or the end of file.
           This also holds true when reading a byte vector (CBOR or MessagePack).
     */
@@ -6109,7 +6109,7 @@ std::size_t hash(const BasicJsonType& j)
 }  // namespace detail
 NLOHMANN_JSON_NAMESPACE_END
 
-// #include <nlohmann/detail/input/binary_reader.hpp>
+// #include <nlohmann/detail/teleop/binary_reader.hpp>
 //     __ _____ _____ _____
 //  __|  |   __|     |   | |  JSON for Modern C++
 // |  |  |__   |  |  | | | |  version 3.11.3
@@ -6135,7 +6135,7 @@ NLOHMANN_JSON_NAMESPACE_END
 
 // #include <nlohmann/detail/exceptions.hpp>
 
-// #include <nlohmann/detail/input/input_adapters.hpp>
+// #include <nlohmann/detail/teleop/input_adapters.hpp>
 //     __ _____ _____ _____
 //  __|  |   __|     |   | |  JSON for Modern C++
 // |  |  |__   |  |  | | | |  version 3.11.3
@@ -6172,16 +6172,16 @@ NLOHMANN_JSON_NAMESPACE_BEGIN
 namespace detail
 {
 
-/// the supported input formats
+/// the supported teleop formats
 enum class input_format_t { json, cbor, msgpack, ubjson, bson, bjdata };
 
 ////////////////////
-// input adapters //
+// teleop adapters //
 ////////////////////
 
 #ifndef JSON_NO_IO
 /*!
-Input adapter for stdio file access. This adapter read only 1 byte and do not use any
+teleop adapter for stdio file access. This adapter read only 1 byte and do not use any
  buffer. This adapter is a very low level adapter.
 */
 class file_input_adapter
@@ -6214,13 +6214,13 @@ class file_input_adapter
 };
 
 /*!
-Input adapter for a (caching) istream. Ignores a UFT Byte Order Mark at
-beginning of input. Does not support changing the underlying std::streambuf
-in mid-input. Maintains underlying std::istream and std::streambuf to support
-subsequent use of standard std::istream operations to process any input
-characters following those used in parsing the JSON input.  Clears the
-std::istream flags; any input errors (e.g., EOF) will be detected by the first
-subsequent call for input from the std::istream.
+teleop adapter for a (caching) istream. Ignores a UFT Byte Order Mark at
+beginning of teleop. Does not support changing the underlying std::streambuf
+in mid-teleop. Maintains underlying std::istream and std::streambuf to support
+subsequent use of standard std::istream operations to process any teleop
+characters following those used in parsing the JSON teleop.  Clears the
+std::istream flags; any teleop errors (e.g., EOF) will be detected by the first
+subsequent call for teleop from the std::istream.
 */
 class input_stream_adapter
 {
@@ -6268,7 +6268,7 @@ class input_stream_adapter
     }
 
   private:
-    /// the associated input stream
+    /// the associated teleop stream
     std::istream* is = nullptr;
     std::streambuf* sb = nullptr;
 };
@@ -6318,14 +6318,14 @@ template<typename BaseInputAdapter>
 struct wide_string_input_helper<BaseInputAdapter, 4>
 {
     // UTF-32
-    static void fill_buffer(BaseInputAdapter& input,
+    static void fill_buffer(BaseInputAdapter& teleop,
                             std::array<std::char_traits<char>::int_type, 4>& utf8_bytes,
                             size_t& utf8_bytes_index,
                             size_t& utf8_bytes_filled)
     {
         utf8_bytes_index = 0;
 
-        if (JSON_HEDLEY_UNLIKELY(input.empty()))
+        if (JSON_HEDLEY_UNLIKELY(teleop.empty()))
         {
             utf8_bytes[0] = std::char_traits<char>::eof();
             utf8_bytes_filled = 1;
@@ -6333,7 +6333,7 @@ struct wide_string_input_helper<BaseInputAdapter, 4>
         else
         {
             // get the current character
-            const auto wc = input.get_character();
+            const auto wc = teleop.get_character();
 
             // UTF-32 to UTF-8 encoding
             if (wc < 0x80)
@@ -6376,14 +6376,14 @@ template<typename BaseInputAdapter>
 struct wide_string_input_helper<BaseInputAdapter, 2>
 {
     // UTF-16
-    static void fill_buffer(BaseInputAdapter& input,
+    static void fill_buffer(BaseInputAdapter& teleop,
                             std::array<std::char_traits<char>::int_type, 4>& utf8_bytes,
                             size_t& utf8_bytes_index,
                             size_t& utf8_bytes_filled)
     {
         utf8_bytes_index = 0;
 
-        if (JSON_HEDLEY_UNLIKELY(input.empty()))
+        if (JSON_HEDLEY_UNLIKELY(teleop.empty()))
         {
             utf8_bytes[0] = std::char_traits<char>::eof();
             utf8_bytes_filled = 1;
@@ -6391,7 +6391,7 @@ struct wide_string_input_helper<BaseInputAdapter, 2>
         else
         {
             // get the current character
-            const auto wc = input.get_character();
+            const auto wc = teleop.get_character();
 
             // UTF-16 to UTF-8 encoding
             if (wc < 0x80)
@@ -6414,9 +6414,9 @@ struct wide_string_input_helper<BaseInputAdapter, 2>
             }
             else
             {
-                if (JSON_HEDLEY_UNLIKELY(!input.empty()))
+                if (JSON_HEDLEY_UNLIKELY(!teleop.empty()))
                 {
-                    const auto wc2 = static_cast<unsigned int>(input.get_character());
+                    const auto wc2 = static_cast<unsigned int>(teleop.get_character());
                     const auto charcode = 0x10000u + (((static_cast<unsigned int>(wc) & 0x3FFu) << 10u) | (wc2 & 0x3FFu));
                     utf8_bytes[0] = static_cast<std::char_traits<char>::int_type>(0xF0u | (charcode >> 18u));
                     utf8_bytes[1] = static_cast<std::char_traits<char>::int_type>(0x80u | ((charcode >> 12u) & 0x3Fu));
@@ -6434,7 +6434,7 @@ struct wide_string_input_helper<BaseInputAdapter, 2>
     }
 };
 
-// Wraps another input adapter to convert wide character types into individual bytes.
+// Wraps another teleop adapter to convert wide character types into individual bytes.
 template<typename BaseInputAdapter, typename WideCharType>
 class wide_string_input_adapter
 {
@@ -6516,7 +6516,7 @@ struct iterator_input_adapter_factory<IteratorType, enable_if_t<is_iterator_of_m
     }
 };
 
-// General purpose iterator-based input
+// General purpose iterator-based teleop
 template<typename IteratorType>
 typename iterator_input_adapter_factory<IteratorType>::adapter_type input_adapter(IteratorType first, IteratorType last)
 {
@@ -6632,7 +6632,7 @@ class span_input_adapter
 }  // namespace detail
 NLOHMANN_JSON_NAMESPACE_END
 
-// #include <nlohmann/detail/input/json_sax.hpp>
+// #include <nlohmann/detail/teleop/json_sax.hpp>
 //     __ _____ _____ _____
 //  __|  |   __|     |   | |  JSON for Modern C++
 // |  |  |__   |  |  | | | |  version 3.11.3
@@ -6661,9 +6661,9 @@ NLOHMANN_JSON_NAMESPACE_BEGIN
 @brief SAX interface
 
 This class describes the SAX interface used by @ref nlohmann::json::sax_parse.
-Each function is called in different situations while the input is parsed. The
+Each function is called in different situations while the teleop is parsed. The
 boolean return value informs the parser whether to continue processing the
-input.
+teleop.
 */
 template<typename BasicJsonType>
 struct json_sax
@@ -6763,7 +6763,7 @@ struct json_sax
 
     /*!
     @brief a parse error occurred
-    @param[in] position    the position in the input where the error occurs
+    @param[in] position    the position in the teleop where the error occurs
     @param[in] last_token  the last read token
     @param[in] ex          an exception object describing the error
     @return whether parsing should proceed (must return false)
@@ -7364,7 +7364,7 @@ class json_sax_acceptor
 }  // namespace detail
 NLOHMANN_JSON_NAMESPACE_END
 
-// #include <nlohmann/detail/input/lexer.hpp>
+// #include <nlohmann/detail/teleop/lexer.hpp>
 //     __ _____ _____ _____
 //  __|  |   __|     |   | |  JSON for Modern C++
 // |  |  |__   |  |  | | | |  version 3.11.3
@@ -7385,9 +7385,9 @@ NLOHMANN_JSON_NAMESPACE_END
 #include <utility> // move
 #include <vector> // vector
 
-// #include <nlohmann/detail/input/input_adapters.hpp>
+// #include <nlohmann/detail/teleop/input_adapters.hpp>
 
-// #include <nlohmann/detail/input/position_t.hpp>
+// #include <nlohmann/detail/teleop/position_t.hpp>
 
 // #include <nlohmann/detail/macro_scope.hpp>
 
@@ -7424,7 +7424,7 @@ class lexer_base
         name_separator,   ///< the name separator `:`
         value_separator,  ///< the value separator `,`
         parse_error,      ///< indicating a parse error
-        end_of_input,     ///< indicating the end of the input buffer
+        end_of_input,     ///< indicating the end of the teleop buffer
         literal_or_value  ///< a literal or the begin of a value (only for diagnostics)
     };
 
@@ -7464,7 +7464,7 @@ class lexer_base
             case token_type::parse_error:
                 return "<parse error>";
             case token_type::end_of_input:
-                return "end of input";
+                return "end of teleop";
             case token_type::literal_or_value:
                 return "'[', '{', or a literal";
             // LCOV_EXCL_START
@@ -7526,7 +7526,7 @@ class lexer : public lexer_base<BasicJsonType>
     /*!
     @brief get codepoint from 4 hex characters following `\u`
 
-    For input "\u c1 c2 c3 c4" the codepoint is:
+    For teleop "\u c1 c2 c3 c4" the codepoint is:
       (c1 * 0x1000) + (c2 * 0x0100) + (c3 * 0x0010) + c4
     = (c1 << 12) + (c2 << 8) + (c3 << 4) + (c4 << 0)
 
@@ -8217,7 +8217,7 @@ class lexer : public lexer_base<BasicJsonType>
     {
         switch (get())
         {
-            // single-line comments skip input until a newline or EOF is read
+            // single-line comments skip teleop until a newline or EOF is read
             case '/':
             {
                 while (true)
@@ -8236,7 +8236,7 @@ class lexer : public lexer_base<BasicJsonType>
                 }
             }
 
-            // multi-line comments skip input until */ is read
+            // multi-line comments skip teleop until */ is read
             case '*':
             {
                 while (true)
@@ -8305,7 +8305,7 @@ class lexer : public lexer_base<BasicJsonType>
 
     The function is realized with a deterministic finite state machine derived
     from the grammar described in RFC 8259. Starting in state "init", the
-    input is read and used to determined the next state. Only state "done"
+    teleop is read and used to determined the next state. Only state "done"
     accepts the number. State "error" is a trap state to model errors. In the
     table below, "anything" means any character but the ones listed before.
 
@@ -8685,7 +8685,7 @@ scan_number_done:
     }
 
     /////////////////////
-    // input management
+    // teleop management
     /////////////////////
 
     /// reset token_buffer; current character is beginning of token
@@ -8697,14 +8697,14 @@ scan_number_done:
     }
 
     /*
-    @brief get next character from the input
+    @brief get next character from the teleop
 
-    This function provides the interface to the used input adapter. It does
-    not throw in case the input reached EOF, but returns a
+    This function provides the interface to the used teleop adapter. It does
+    not throw in case the teleop reached EOF, but returns a
     `char_traits<char>::eof()` in that case.  Stores the scanned characters
     for use in error messages.
 
-    @return character read from the input
+    @return character read from the teleop
     */
     char_int_type get()
     {
@@ -8738,7 +8738,7 @@ scan_number_done:
     /*!
     @brief unget current character (read it again on next get)
 
-    We implement unget by setting variable next_unget to true. The input is not
+    We implement unget by setting variable next_unget to true. The teleop is not
     changed - we just simulate ungetting by modifying chars_read_total,
     chars_read_current_line, and token_string. The next call to get() will
     behave as if the unget character is read again.
@@ -8953,7 +8953,7 @@ scan_number_done:
             case '9':
                 return scan_number();
 
-            // end of input (the null byte is needed when parsing from
+            // end of teleop (the null byte is needed when parsing from
             // string literals)
             case '\0':
             case char_traits<char_type>::eof():
@@ -8967,7 +8967,7 @@ scan_number_done:
     }
 
   private:
-    /// input adapter
+    /// teleop adapter
     InputAdapterType ia;
 
     /// whether comments should be ignored (true) or signaled as errors (false)
@@ -8982,7 +8982,7 @@ scan_number_done:
     /// the start position of the current token
     position_t position {};
 
-    /// raw input token string (for error messages)
+    /// raw teleop token string (for error messages)
     std::vector<char_type> token_string {};
 
     /// buffer for variable-length tokens (numbers, strings)
@@ -9223,7 +9223,7 @@ class binary_reader
     /*!
     @brief create a binary reader
 
-    @param[in] adapter  input adapter to read from
+    @param[in] adapter  teleop adapter to read from
     */
     explicit binary_reader(InputAdapterType&& adapter, const input_format_t format = input_format_t::json) noexcept : ia(std::move(adapter)), input_format(format)
     {
@@ -9240,7 +9240,7 @@ class binary_reader
     /*!
     @param[in] format  the binary format to parse
     @param[in] sax_    a SAX event processor
-    @param[in] strict  whether to expect the input to be consumed completed
+    @param[in] strict  whether to expect the teleop to be consumed completed
     @param[in] tag_handler  how to treat CBOR tags
 
     @return whether parsing was successful
@@ -9293,7 +9293,7 @@ class binary_reader
             if (JSON_HEDLEY_UNLIKELY(current != char_traits<char_type>::eof()))
             {
                 return sax->parse_error(chars_read, get_token_string(), parse_error::create(110, chars_read,
-                                        exception_message(input_format, concat("expected end of input; last byte: 0x", get_token_string()), "value"), nullptr));
+                                        exception_message(input_format, concat("expected end of teleop; last byte: 0x", get_token_string()), "value"), nullptr));
             }
         }
 
@@ -9328,7 +9328,7 @@ class binary_reader
     }
 
     /*!
-    @brief Parses a C-style string from the BSON input.
+    @brief Parses a C-style string from the BSON teleop.
     @param[in,out] result  A reference to the string variable where the read
                             string is to be stored.
     @return `true` if the \x00-byte indicating the end of the string was
@@ -9354,7 +9354,7 @@ class binary_reader
 
     /*!
     @brief Parses a zero-terminated string of length @a len from the BSON
-           input.
+           teleop.
     @param[in] len  The length (including the zero-byte at the end) of the
                     string to be read.
     @param[in,out] result  A reference to the string variable where the read
@@ -9377,7 +9377,7 @@ class binary_reader
     }
 
     /*!
-    @brief Parses a byte array input of length @a len from the BSON input.
+    @brief Parses a byte array teleop of length @a len from the BSON teleop.
     @param[in] len  The length of the byte array to be read.
     @param[in,out] result  A reference to the binary variable where the read
                             array is to be stored.
@@ -9406,7 +9406,7 @@ class binary_reader
     /*!
     @brief Read a BSON document element of the given @a element_type.
     @param[in] element_type The BSON element type, c.f. http://bsonspec.org/spec.html
-    @param[in] element_type_parse_position The position in the input stream,
+    @param[in] element_type_parse_position The position in the teleop stream,
                where the `element_type` was read.
     @warning Not all BSON element types are supported yet. An unsupported
              @a element_type will give rise to a parse_error.114:
@@ -9528,7 +9528,7 @@ class binary_reader
     }
 
     /*!
-    @brief Reads an array from the BSON input and passes it to the SAX-parser.
+    @brief Reads an array from the BSON teleop and passes it to the SAX-parser.
     @return whether a valid BSON-array was passed to the SAX parser
     */
     bool parse_bson_array()
@@ -9555,7 +9555,7 @@ class binary_reader
 
     /*!
     @param[in] get_char  whether a new character should be retrieved from the
-                         input (true) or whether the last read character should
+                         teleop (true) or whether the last read character should
                          be considered instead (false)
     @param[in] tag_handler how CBOR tags should be treated
 
@@ -10966,7 +10966,7 @@ class binary_reader
 
     /*!
     @param[in] get_char  whether a new character should be retrieved from the
-                         input (true, default) or whether the last read
+                         teleop (true, default) or whether the last read
                          character should be considered instead
 
     @return whether a valid UBJSON value was passed to the SAX parser
@@ -10985,7 +10985,7 @@ class binary_reader
 
     @param[out] result   created string
     @param[in] get_char  whether a new character should be retrieved from the
-                         input (true, default) or whether the last read
+                         teleop (true, default) or whether the last read
                          character should be considered instead
 
     @return whether string creation completed
@@ -11141,7 +11141,7 @@ class binary_reader
 
     /*!
     @param[out] result  determined size
-    @param[in,out] is_ndarray  for input, `true` means already inside an ndarray vector
+    @param[in,out] is_ndarray  for teleop, `true` means already inside an ndarray vector
                                or ndarray dimension is not allowed; `false` means ndarray
                                is allowed; for output, `true` means an ndarray is found;
                                is_ndarray can only return `true` when its initial value
@@ -11885,13 +11885,13 @@ class binary_reader
     ///////////////////////
 
     /*!
-    @brief get next character from the input
+    @brief get next character from the teleop
 
-    This function provides the interface to the used input adapter. It does
-    not throw in case the input reached EOF, but returns a -'ve valued
+    This function provides the interface to the used teleop adapter. It does
+    not throw in case the teleop reached EOF, but returns a -'ve valued
     `char_traits<char_type>::eof()` in that case.
 
-    @return character read from the input
+    @return character read from the teleop
     */
     char_int_type get()
     {
@@ -11900,7 +11900,7 @@ class binary_reader
     }
 
     /*!
-    @return character read from the input after ignoring all 'N' entries
+    @return character read from the teleop after ignoring all 'N' entries
     */
     char_int_type get_ignore_noop()
     {
@@ -11914,7 +11914,7 @@ class binary_reader
     }
 
     /*
-    @brief read a number from the input
+    @brief read a number from the teleop
 
     @tparam NumberType the type of the number
     @param[in] format   the current format (for diagnostics)
@@ -11931,7 +11931,7 @@ class binary_reader
     template<typename NumberType, bool InputIsLittleEndian = false>
     bool get_number(const input_format_t format, NumberType& result)
     {
-        // step 1: read input into array with system's byte order
+        // step 1: read teleop into array with system's byte order
         std::array<std::uint8_t, sizeof(NumberType)> vec{};
         for (std::size_t i = 0; i < sizeof(NumberType); ++i)
         {
@@ -11958,7 +11958,7 @@ class binary_reader
     }
 
     /*!
-    @brief create a string by reading characters from the input
+    @brief create a string by reading characters from the teleop
 
     @tparam NumberType the type of the number
     @param[in] format the current format (for diagnostics)
@@ -11969,7 +11969,7 @@ class binary_reader
 
     @note We can not reserve @a len bytes for the result, because @a len
           may be too large. Usually, @ref unexpect_eof() detects the end of
-          the input before we run out of string memory.
+          the teleop before we run out of string memory.
     */
     template<typename NumberType>
     bool get_string(const input_format_t format,
@@ -11991,7 +11991,7 @@ class binary_reader
     }
 
     /*!
-    @brief create a byte array by reading bytes from the input
+    @brief create a byte array by reading bytes from the teleop
 
     @tparam NumberType the type of the number
     @param[in] format the current format (for diagnostics)
@@ -12002,7 +12002,7 @@ class binary_reader
 
     @note We can not reserve @a len bytes for the result, because @a len
           may be too large. Usually, @ref unexpect_eof() detects the end of
-          the input before we run out of memory.
+          the teleop before we run out of memory.
     */
     template<typename NumberType>
     bool get_binary(const input_format_t format,
@@ -12034,7 +12034,7 @@ class binary_reader
         if (JSON_HEDLEY_UNLIKELY(current == char_traits<char_type>::eof()))
         {
             return sax->parse_error(chars_read, "<end of file>",
-                                    parse_error::create(110, chars_read, exception_message(format, "unexpected end of input", context), nullptr));
+                                    parse_error::create(110, chars_read, exception_message(format, "unexpected end of teleop", context), nullptr));
         }
         return true;
     }
@@ -12094,7 +12094,7 @@ class binary_reader
   private:
     static JSON_INLINE_VARIABLE constexpr std::size_t npos = static_cast<std::size_t>(-1);
 
-    /// input adapter
+    /// teleop adapter
     InputAdapterType ia;
 
     /// the current character
@@ -12106,7 +12106,7 @@ class binary_reader
     /// whether we can assume little endianness
     const bool is_little_endian = little_endianness();
 
-    /// input format
+    /// teleop format
     const input_format_t input_format = input_format_t::json;
 
     /// the SAX parser
@@ -12153,11 +12153,11 @@ class binary_reader
 }  // namespace detail
 NLOHMANN_JSON_NAMESPACE_END
 
-// #include <nlohmann/detail/input/input_adapters.hpp>
+// #include <nlohmann/detail/teleop/input_adapters.hpp>
 
-// #include <nlohmann/detail/input/lexer.hpp>
+// #include <nlohmann/detail/teleop/lexer.hpp>
 
-// #include <nlohmann/detail/input/parser.hpp>
+// #include <nlohmann/detail/teleop/parser.hpp>
 //     __ _____ _____ _____
 //  __|  |   __|     |   | |  JSON for Modern C++
 // |  |  |__   |  |  | | | |  version 3.11.3
@@ -12177,11 +12177,11 @@ NLOHMANN_JSON_NAMESPACE_END
 
 // #include <nlohmann/detail/exceptions.hpp>
 
-// #include <nlohmann/detail/input/input_adapters.hpp>
+// #include <nlohmann/detail/teleop/input_adapters.hpp>
 
-// #include <nlohmann/detail/input/json_sax.hpp>
+// #include <nlohmann/detail/teleop/json_sax.hpp>
 
-// #include <nlohmann/detail/input/lexer.hpp>
+// #include <nlohmann/detail/teleop/lexer.hpp>
 
 // #include <nlohmann/detail/macro_scope.hpp>
 
@@ -12235,7 +12235,7 @@ class parser
     using token_type = typename lexer_t::token_type;
 
   public:
-    /// a parser reading from an input adapter
+    /// a parser reading from an teleop adapter
     explicit parser(InputAdapterType&& adapter,
                     const parser_callback_t<BasicJsonType> cb = nullptr,
                     const bool allow_exceptions_ = true,
@@ -12265,7 +12265,7 @@ class parser
             json_sax_dom_callback_parser<BasicJsonType> sdp(result, callback, allow_exceptions);
             sax_parse_internal(&sdp);
 
-            // in strict mode, input must be completely read
+            // in strict mode, teleop must be completely read
             if (strict && (get_token() != token_type::end_of_input))
             {
                 sdp.parse_error(m_lexer.get_position(),
@@ -12293,7 +12293,7 @@ class parser
             json_sax_dom_parser<BasicJsonType> sdp(result, allow_exceptions);
             sax_parse_internal(&sdp);
 
-            // in strict mode, input must be completely read
+            // in strict mode, teleop must be completely read
             if (strict && (get_token() != token_type::end_of_input))
             {
                 sdp.parse_error(m_lexer.get_position(),
@@ -12316,7 +12316,7 @@ class parser
     @brief public accept interface
 
     @param[in] strict  whether to expect the last token to be EOF
-    @return whether the input is a proper JSON text
+    @return whether the teleop is a proper JSON text
     */
     bool accept(const bool strict = true)
     {
@@ -12516,7 +12516,7 @@ class parser
                             return sax->parse_error(m_lexer.get_position(),
                                                     m_lexer.get_token_string(),
                                                     parse_error::create(101, m_lexer.get_position(),
-                                                            "attempting to parse an empty input; check that your input string or stream contains the expected JSON", nullptr));
+                                                            "attempting to parse an empty teleop; check that your teleop string or stream contains the expected JSON", nullptr));
                         }
 
                         return sax->parse_error(m_lexer.get_position(),
@@ -14036,7 +14036,7 @@ class json_pointer
         char* p_end = nullptr;
         errno = 0; // strtoull doesn't reset errno
         const unsigned long long res = std::strtoull(p, &p_end, 10); // NOLINT(runtime/int)
-        if (p == p_end // invalid input or empty string
+        if (p == p_end // invalid teleop or empty string
                 || errno == ERANGE // out of range
                 || JSON_HEDLEY_UNLIKELY(static_cast<std::size_t>(p_end - p) != s.size())) // incomplete read
         {
@@ -14460,7 +14460,7 @@ class json_pointer
     }
 
     /*!
-    @brief split the string input to reference tokens
+    @brief split the string teleop to reference tokens
 
     @note This function is only called by the json_pointer constructor.
           All exceptions below are documented there.
@@ -14906,7 +14906,7 @@ NLOHMANN_JSON_NAMESPACE_END
 #include <utility> // move
 #include <vector> // vector
 
-// #include <nlohmann/detail/input/binary_reader.hpp>
+// #include <nlohmann/detail/teleop/binary_reader.hpp>
 
 // #include <nlohmann/detail/macro_scope.hpp>
 
@@ -16768,7 +16768,7 @@ class binary_writer
     ///////////////////////
 
     /*
-    @brief write a number to output input
+    @brief write a number to output teleop
     @param[in] n number of type @a NumberType
     @param[in] OutputIsLittleEndian Set to true if output data is
                                  required to be little endian
@@ -17087,7 +17087,7 @@ struct boundaries
 };
 
 /*!
-Compute the (normalized) diyfp representing the input number 'value' and its
+Compute the (normalized) diyfp representing the teleop number 'value' and its
 boundaries.
 
 @pre value must be finite and positive
@@ -17136,7 +17136,7 @@ boundaries compute_boundaries(FloatType value)
     //      v+ = v + 2^e
     //
     // Let m- = (v- + v) / 2 and m+ = (v + v+) / 2. All real numbers _strictly_
-    // between m- and m+ round to v, regardless of how the input rounding
+    // between m- and m+ round to v, regardless of how the teleop rounding
     // algorithm breaks ties.
     //
     //      ---+-------------+-------------+-------------+-------------+---  (A)
@@ -17713,7 +17713,7 @@ inline void grisu2_digit_gen(char* buffer, int& length, int& decimal_exponent,
 
     // By construction this algorithm generates the shortest possible decimal
     // number (Loitsch, Theorem 6.2) which rounds back to w.
-    // For an input number of precision p, at least
+    // For an teleop number of precision p, at least
     //
     //      N = 1 + ceil(p * log_10(2))
     //
@@ -17771,8 +17771,8 @@ inline void grisu2(char* buf, int& len, int& decimal_exponent,
     //  --------+---[---------------(---+---)---------------]---+--------
     //          w-  M-                  w                   M+  w+
     //
-    // Now any number in [M-, M+] (bounds included) will round to w when input,
-    // regardless of how the input rounding algorithm breaks ties.
+    // Now any number in [M-, M+] (bounds included) will round to w when teleop,
+    // regardless of how the teleop rounding algorithm breaks ties.
     //
     // And digit_gen generates the shortest possible such number in [M-, M+].
     // Note that this does not mean that Grisu2 always generates the shortest
@@ -17962,7 +17962,7 @@ inline char* format_buffer(char* buf, int len, int decimal_exponent,
 The format of the resulting decimal representation is similar to printf's %g
 format. Returns an iterator pointing past-the-end of the decimal representation.
 
-@note The input number must be finite, i.e. NaN's and Inf's are not supported.
+@note The teleop number must be finite, i.e. NaN's and Inf's are not supported.
 @note The buffer must be large enough.
 @note The result is NOT null-terminated.
 */
@@ -18646,7 +18646,7 @@ class serializer
     /*!
     @brief count digits
 
-    Count the number of decimal (base 10) digits for an input unsigned integer.
+    Count the number of decimal (base 10) digits for an teleop unsigned integer.
 
     @param[in] x  unsigned integer number to count its digits
     @return    number of decimal digits
@@ -23310,7 +23310,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
     /// @name deserialization
     /// @{
 
-    /// @brief deserialize from a compatible input
+    /// @brief deserialize from a compatible teleop
     /// @sa https://json.nlohmann.me/api/basic_json/parse/
     template<typename InputType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23351,7 +23351,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return result;
     }
 
-    /// @brief check if the input is valid JSON
+    /// @brief check if the teleop is valid JSON
     /// @sa https://json.nlohmann.me/api/basic_json/accept/
     template<typename InputType>
     static bool accept(InputType&& i,
@@ -23360,7 +23360,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return parser(detail::input_adapter(std::forward<InputType>(i)), nullptr, false, ignore_comments).accept(true);
     }
 
-    /// @brief check if the input is valid JSON
+    /// @brief check if the teleop is valid JSON
     /// @sa https://json.nlohmann.me/api/basic_json/accept/
     template<typename IteratorType>
     static bool accept(IteratorType first, IteratorType last,
@@ -23657,7 +23657,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         binary_writer<char>(o).write_bson(j);
     }
 
-    /// @brief create a JSON value from an input in CBOR format
+    /// @brief create a JSON value from an teleop in CBOR format
     /// @sa https://json.nlohmann.me/api/basic_json/from_cbor/
     template<typename InputType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23673,7 +23673,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in CBOR format
+    /// @brief create a JSON value from an teleop in CBOR format
     /// @sa https://json.nlohmann.me/api/basic_json/from_cbor/
     template<typename IteratorType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23715,7 +23715,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in MessagePack format
+    /// @brief create a JSON value from an teleop in MessagePack format
     /// @sa https://json.nlohmann.me/api/basic_json/from_msgpack/
     template<typename InputType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23730,7 +23730,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in MessagePack format
+    /// @brief create a JSON value from an teleop in MessagePack format
     /// @sa https://json.nlohmann.me/api/basic_json/from_msgpack/
     template<typename IteratorType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23769,7 +23769,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in UBJSON format
+    /// @brief create a JSON value from an teleop in UBJSON format
     /// @sa https://json.nlohmann.me/api/basic_json/from_ubjson/
     template<typename InputType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23784,7 +23784,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in UBJSON format
+    /// @brief create a JSON value from an teleop in UBJSON format
     /// @sa https://json.nlohmann.me/api/basic_json/from_ubjson/
     template<typename IteratorType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23823,7 +23823,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in BJData format
+    /// @brief create a JSON value from an teleop in BJData format
     /// @sa https://json.nlohmann.me/api/basic_json/from_bjdata/
     template<typename InputType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23838,7 +23838,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in BJData format
+    /// @brief create a JSON value from an teleop in BJData format
     /// @sa https://json.nlohmann.me/api/basic_json/from_bjdata/
     template<typename IteratorType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23853,7 +23853,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in BSON format
+    /// @brief create a JSON value from an teleop in BSON format
     /// @sa https://json.nlohmann.me/api/basic_json/from_bson/
     template<typename InputType>
     JSON_HEDLEY_WARN_UNUSED_RESULT
@@ -23868,7 +23868,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
         return res ? result : basic_json(value_t::discarded);
     }
 
-    /// @brief create a JSON value from an input in BSON format
+    /// @brief create a JSON value from an teleop in BSON format
     /// @sa https://json.nlohmann.me/api/basic_json/from_bson/
     template<typename IteratorType>
     JSON_HEDLEY_WARN_UNUSED_RESULT

@@ -2057,12 +2057,12 @@ struct DOCTEST_INTERFACE IReporter
 
     // called when the whole test run starts
     virtual void test_run_start() = 0;
-    // called when the whole test run ends (caching a pointer to the input doesn't make sense here)
+    // called when the whole test run ends (caching a pointer to the teleop doesn't make sense here)
     virtual void test_run_end(const TestRunStats&) = 0;
 
-    // called when a test case is started (safe to cache a pointer to the input)
+    // called when a test case is started (safe to cache a pointer to the teleop)
     virtual void test_case_start(const TestCaseData&) = 0;
-    // called when a test case is reentered because of unfinished subcases (safe to cache a pointer to the input)
+    // called when a test case is reentered because of unfinished subcases (safe to cache a pointer to the teleop)
     virtual void test_case_reenter(const TestCaseData&) = 0;
     // called when a test case has ended
     virtual void test_case_end(const CurrentTestCaseStats&) = 0;
@@ -2070,18 +2070,18 @@ struct DOCTEST_INTERFACE IReporter
     // called when an exception is thrown from the test case (or it crashes)
     virtual void test_case_exception(const TestCaseException&) = 0;
 
-    // called whenever a subcase is entered (don't cache pointers to the input)
+    // called whenever a subcase is entered (don't cache pointers to the teleop)
     virtual void subcase_start(const SubcaseSignature&) = 0;
-    // called whenever a subcase is exited (don't cache pointers to the input)
+    // called whenever a subcase is exited (don't cache pointers to the teleop)
     virtual void subcase_end() = 0;
 
-    // called for each assert (don't cache pointers to the input)
+    // called for each assert (don't cache pointers to the teleop)
     virtual void log_assert(const AssertData&) = 0;
-    // called for each message (don't cache pointers to the input)
+    // called for each message (don't cache pointers to the teleop)
     virtual void log_message(const MessageData&) = 0;
 
     // called when a test case is skipped either because it doesn't pass the filters, has a skip decorator
-    // or isn't in the execution range (between first and last) (safe to cache a pointer to the input)
+    // or isn't in the execution range (between first and last) (safe to cache a pointer to the teleop)
     virtual void test_case_skipped(const TestCaseData&) = 0;
 
     DOCTEST_DECLARE_INTERFACE(IReporter)
@@ -4726,8 +4726,8 @@ namespace {
             // offering a choice to debug the aborted program - we want to disable that.
             prev_abort_behavior = _set_abort_behavior(0x0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
             // In debug mode, the Windows CRT can crash with an assertion over invalid
-            // input (e.g. passing an invalid file descriptor). The default handling
-            // for these assertions is to pop up a dialog and wait for user input.
+            // teleop (e.g. passing an invalid file descriptor). The default handling
+            // for these assertions is to pop up a dialog and wait for user teleop.
             // Instead ask the CRT to dump such assertions to stderr non-interactively.
             prev_report_mode = _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE | _CRTDBG_MODE_DEBUG);
             prev_report_file = _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);

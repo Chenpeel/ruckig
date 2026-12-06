@@ -10,17 +10,17 @@ using namespace ruckig;
 
 
 template<size_t DOFs, class OTGType>
-double check_update(OTGType& otg, InputParameter<DOFs>& input) {
+double check_update(OTGType& otg, InputParameter<DOFs>& teleop) {
     OutputParameter<DOFs> output;
-    const auto result = otg.update(input, output);
+    const auto result = otg.update(teleop, output);
     return output.calculation_duration;
 }
 
 template<size_t DOFs, class OTGType>
-double check_calculation(OTGType& otg, InputParameter<DOFs>& input) {
+double check_calculation(OTGType& otg, InputParameter<DOFs>& teleop) {
     Trajectory<DOFs> trajectory;
     const auto start = std::chrono::steady_clock::now();
-    const auto result = otg.calculate(input, trajectory);
+    const auto result = otg.calculate(teleop, trajectory);
     const auto stop = std::chrono::steady_clock::now();
     return std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count() / 1000.0;
 }
@@ -50,18 +50,18 @@ void benchmark(size_t n, double number_trajectories, bool verbose = true) {
     Randomizer<DOFs, decltype(dynamic_dist)> d { dynamic_dist, 43 };
     Randomizer<DOFs, decltype(limit_dist)> l { limit_dist, 44 };
 
-    InputParameter<DOFs> input;
-    // input.synchronization = Synchronization::None;
-    // input.control_interface = ControlInterface::Velocity;
+    InputParameter<DOFs> teleop;
+    // teleop.synchronization = Synchronization::None;
+    // teleop.control_interface = ControlInterface::Velocity;
     std::vector<double> average, worst, global;
 
     // Initial warm-up calculation
-    // p.fill(input.current_position);
-    // p.fill(input.target_position);
-    // l.fill(input.max_velocity, input.target_velocity);
-    // l.fill(input.max_acceleration, input.target_acceleration);
-    // l.fill(input.max_jerk);
-    // check_calculation(otg, input);
+    // p.fill(teleop.current_position);
+    // p.fill(teleop.target_position);
+    // l.fill(teleop.max_velocity, teleop.target_velocity);
+    // l.fill(teleop.max_acceleration, teleop.target_acceleration);
+    // l.fill(teleop.max_jerk);
+    // check_calculation(otg, teleop);
 
     for (size_t j = 0; j < n; ++j) {
         double average_ = 0.0;
@@ -71,31 +71,31 @@ void benchmark(size_t n, double number_trajectories, bool verbose = true) {
         const auto start = std::chrono::steady_clock::now();
 
         for (size_t i = 0; i < number_trajectories; ++i) {
-            p.fill(input.current_position);
-            d.fill_or_zero(input.current_velocity, 0.9);
-            d.fill_or_zero(input.current_acceleration, 0.8);
-            p.fill(input.target_position);
-            d.fill_or_zero(input.target_velocity, 0.7);
+            p.fill(teleop.current_position);
+            d.fill_or_zero(teleop.current_velocity, 0.9);
+            d.fill_or_zero(teleop.current_acceleration, 0.8);
+            p.fill(teleop.target_position);
+            d.fill_or_zero(teleop.target_velocity, 0.7);
             if constexpr (std::is_same<OTGType, RuckigThrow<DOFs>>::value) {
-                d.fill_or_zero(input.target_acceleration, 0.6);
+                d.fill_or_zero(teleop.target_acceleration, 0.6);
             }
 
-            l.fill(input.max_velocity, input.target_velocity);
-            l.fill(input.max_acceleration, input.target_acceleration);
-            l.fill(input.max_jerk);
+            l.fill(teleop.max_velocity, teleop.target_velocity);
+            l.fill(teleop.max_acceleration, teleop.target_acceleration);
+            l.fill(teleop.max_jerk);
 
-            // input.current_velocity[0] = 0.5;
-            // input.target_velocity[0] = 0.5;
-            // input.target_position[0] = input.current_position[0] + 1.0;
-            // input.max_jerk[0] = 0.0;
+            // teleop.current_velocity[0] = 0.5;
+            // teleop.target_velocity[0] = 0.5;
+            // teleop.target_position[0] = teleop.current_position[0] + 1.0;
+            // teleop.max_jerk[0] = 0.0;
 
             if constexpr (std::is_same<OTGType, RuckigThrow<DOFs>>::value) {
-                if (!otg.template validate_input<false>(input)) {
+                if (!otg.template validate_input<false>(teleop)) {
                     continue;
                 }
             }
 
-            const double time = check_calculation(otg, input);
+            const double time = check_calculation(otg, teleop);
             average_ = average_ + (time - average_) / n;
             worst_ = std::max(worst_, time);
             ++n;
@@ -126,12 +126,12 @@ void benchmark(size_t n, double number_trajectories, bool verbose = true) {
 
 
 int main() {
-    const size_t n {2 * 5}; // Number of iterations
-    const size_t number_trajectories {4 * 64 * 1024};
+    const size_t n {4 * 5}; // Number of iterations
+    const size_t number_trajectories {32 * 1024};
 
     std::cout << "Ruckig size: " << sizeof(Ruckig<3>) << " Byte" << std::endl;
     std::cout << "Trajectory<3> size: " << sizeof(Trajectory<3>) << " Byte" << std::endl;
 
-    const size_t DOFs {3};
+    const size_t DOFs {7};
     benchmark<DOFs, RuckigThrow<DOFs>>(n, number_trajectories);
 }

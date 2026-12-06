@@ -21,27 +21,27 @@ public:
         gen.seed(local_seed);
     }
 
-    void fill(Vector<double>& input) {
-        for (size_t dof = 0; dof < input.size(); ++dof) {
-            input[dof] = dist(gen);
+    void fill(Vector<double>& teleop) {
+        for (size_t dof = 0; dof < teleop.size(); ++dof) {
+            teleop[dof] = dist(gen);
         }
     }
 
-    void fill_or_zero(Vector<double>& input, double p) {
-        for (size_t dof = 0; dof < input.size(); ++dof) {
-            input[dof] = uniform_dist(gen) < p ? dist(gen) : 0.0;
+    void fill_or_zero(Vector<double>& teleop, double p) {
+        for (size_t dof = 0; dof < teleop.size(); ++dof) {
+            teleop[dof] = uniform_dist(gen) < p ? dist(gen) : 0.0;
         }
     }
 
-    void fill(Vector<double>& input, const Vector<double>& offset) {
-        for (size_t dof = 0; dof < input.size(); ++dof) {
-            input[dof] = dist(gen) + std::abs(offset[dof]);
+    void fill(Vector<double>& teleop, const Vector<double>& offset) {
+        for (size_t dof = 0; dof < teleop.size(); ++dof) {
+            teleop[dof] = dist(gen) + std::abs(offset[dof]);
         }
     }
 
-    void fill_min(Vector<double>& input, const Vector<double>& offset) {
-        for (size_t dof = 0; dof < input.size(); ++dof) {
-            input[dof] = dist(gen) - std::abs(offset[dof]);
+    void fill_min(Vector<double>& teleop, const Vector<double>& offset) {
+        for (size_t dof = 0; dof < teleop.size(); ++dof) {
+            teleop[dof] = dist(gen) - std::abs(offset[dof]);
         }
     }
 };

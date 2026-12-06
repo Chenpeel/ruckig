@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <format>
+#include <fmt/format.h>
 #include <iostream>
 #include <limits>
 #include <math.h>
@@ -23,7 +23,7 @@ namespace ruckig {
 //! Main interface for the Ruckig algorithm
 template<size_t DOFs = 0, template<class, size_t> class CustomVector = StandardVector, bool throw_error = false>
 class Ruckig {
-    //! Current input, only for comparison for recalculation
+    //! Current teleop, only for comparison for recalculation
     InputParameter<DOFs, CustomVector> current_input;
 
     //! Flag that indicates if the current_input was properly initialized
@@ -109,12 +109,12 @@ public:
 
     //! Filter intermediate positions based on a threshold distance for each DoF
     template<class T> using Vector = CustomVector<T, DOFs>;
-    std::vector<Vector<double>> filter_intermediate_positions(const InputParameter<DOFs, CustomVector>& input, const Vector<double>& threshold_distance) const {
-        if (input.intermediate_positions.empty()) {
-            return input.intermediate_positions;
+    std::vector<Vector<double>> filter_intermediate_positions(const InputParameter<DOFs, CustomVector>& teleop, const Vector<double>& threshold_distance) const {
+        if (teleop.intermediate_positions.empty()) {
+            return teleop.intermediate_positions;
         }
 
-        const size_t n_waypoints = input.intermediate_positions.size();
+        const size_t n_waypoints = teleop.intermediate_positions.size();
         std::vector<bool> is_active;
         is_active.resize(n_waypoints);
         for (size_t i = 0; i < n_waypoints; ++i) {
@@ -124,13 +124,13 @@ public:
         size_t start = 0;
         size_t end = start + 2;
         for (; end < n_waypoints + 2; ++end) {
-            const auto pos_start = (start == 0) ? input.current_position : input.intermediate_positions[start - 1];
-            const auto pos_end = (end == n_waypoints + 1) ? input.target_position : input.intermediate_positions[end - 1];
+            const auto pos_start = (start == 0) ? teleop.current_position : teleop.intermediate_positions[start - 1];
+            const auto pos_end = (end == n_waypoints + 1) ? teleop.target_position : teleop.intermediate_positions[end - 1];
 
             // Check for all intermediate positions
             bool are_all_below {true};
             for (size_t current = start + 1; current < end; ++current) {
-                const auto pos_current = input.intermediate_positions[current - 1];
+                const auto pos_current = teleop.intermediate_positions[current - 1];
 
                 // Is there a point t on the line that holds the threshold?
                 double t_start_max = 0.0;
@@ -163,32 +163,32 @@ public:
         filtered_positions.reserve(n_waypoints);
         for (size_t i = 0; i < n_waypoints; ++i) {
             if (is_active[i]) {
-                filtered_positions.push_back(input.intermediate_positions[i]);
+                filtered_positions.push_back(teleop.intermediate_positions[i]);
             }
         }
 
         return filtered_positions;
     }
 
-    //! Validate the input as well as the Ruckig instance for trajectory calculation
+    //! Validate the teleop as well as the Ruckig instance for trajectory calculation
     template<bool throw_validation_error = true>
-    bool validate_input(const InputParameter<DOFs, CustomVector>& input, bool check_current_state_within_limits = false, bool check_target_state_within_limits = true) const {
-        if (!input.template validate<throw_validation_error>(check_current_state_within_limits, check_target_state_within_limits)) {
+    bool validate_input(const InputParameter<DOFs, CustomVector>& teleop, bool check_current_state_within_limits = false, bool check_target_state_within_limits = true) const {
+        if (!teleop.template validate<throw_validation_error>(check_current_state_within_limits, check_target_state_within_limits)) {
             return false;
         }
 
-        if (!input.intermediate_positions.empty() && input.control_interface == ControlInterface::Position) {
-            if (input.intermediate_positions.size() > max_number_of_waypoints) {
+        if (!teleop.intermediate_positions.empty() && teleop.control_interface == ControlInterface::Position) {
+            if (teleop.intermediate_positions.size() > max_number_of_waypoints) {
                 if constexpr (throw_validation_error) {
-                    throw RuckigError(std::format("The number of intermediate positions {} exceeds the maximum number of waypoints {}.", input.intermediate_positions.size(), max_number_of_waypoints));
+                    throw RuckigError(fmt::format("The number of intermediate positions {} exceeds the maximum number of waypoints {}.", teleop.intermediate_positions.size(), max_number_of_waypoints));
                 }
                 return false;
             }
         }
 
-        if (delta_time <= 0.0 && input.duration_discretization != DurationDiscretization::Continuous) {
+        if (delta_time <= 0.0 && teleop.duration_discretization != DurationDiscretization::Continuous) {
             if constexpr (throw_validation_error) {
-                throw RuckigError(std::format("delta time (control rate) parameter {} should be larger than zero.", delta_time));
+                throw RuckigError(fmt::format("delta time (control rate) parameter {} should be larger than zero.", delta_time));
             }
             return false;
         }
@@ -196,27 +196,27 @@ public:
         return true;
     }
 
-    //! Calculate a new trajectory for the given input
-    Result calculate(const InputParameter<DOFs, CustomVector>& input, Trajectory<DOFs, CustomVector>& trajectory) {
+    //! Calculate a new trajectory for the given teleop
+    Result calculate(const InputParameter<DOFs, CustomVector>& teleop, Trajectory<DOFs, CustomVector>& trajectory) {
         bool was_interrupted {false};
-        return calculate(input, trajectory, was_interrupted);
+        return calculate(teleop, trajectory, was_interrupted);
     }
 
-    //! Calculate a new trajectory for the given input and check for interruption
-    Result calculate(const InputParameter<DOFs, CustomVector>& input, Trajectory<DOFs, CustomVector>& trajectory, bool& was_interrupted) {
-        if (!validate_input<throw_error>(input, false, true)) {
+    //! Calculate a new trajectory for the given teleop and check for interruption
+    Result calculate(const InputParameter<DOFs, CustomVector>& teleop, Trajectory<DOFs, CustomVector>& trajectory, bool& was_interrupted) {
+        if (!validate_input<throw_error>(teleop, false, true)) {
             return Result::ErrorInvalidInput;
         }
 
-        return calculator.template calculate<throw_error>(input, trajectory, delta_time, was_interrupted);
+        return calculator.template calculate<throw_error>(teleop, trajectory, delta_time, was_interrupted);
     }
 
-    //! Get the next output state (with step delta_time) along the calculated trajectory for the given input
-    Result update(const InputParameter<DOFs, CustomVector>& input, OutputParameter<DOFs, CustomVector>& output) {
+    //! Get the next output state (with step delta_time) along the calculated trajectory for the given teleop
+    Result update(const InputParameter<DOFs, CustomVector>& teleop, OutputParameter<DOFs, CustomVector>& output) {
         const auto start = std::chrono::steady_clock::now();
 
         if constexpr (DOFs == 0 && throw_error) {
-            if (degrees_of_freedom != input.degrees_of_freedom || degrees_of_freedom != output.degrees_of_freedom) {
+            if (degrees_of_freedom != teleop.degrees_of_freedom || degrees_of_freedom != output.degrees_of_freedom) {
                 throw RuckigError("mismatch in degrees of freedom (vector size).");
             }
         }
@@ -224,13 +224,13 @@ public:
         output.new_calculation = false;
 
         Result result {Result::Working};
-        if (!current_input_initialized || input != current_input) {
-            result = calculate(input, output.trajectory, output.was_calculation_interrupted);
+        if (!current_input_initialized || teleop != current_input) {
+            result = calculate(teleop, output.trajectory, output.was_calculation_interrupted);
             if (result != Result::Working && result != Result::ErrorPositionalLimits) {
                 return result;
             }
 
-            current_input = input;
+            current_input = teleop;
             current_input_initialized = true;
             output.time = 0.0;
             output.new_calculation = true;

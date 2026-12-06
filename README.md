@@ -19,7 +19,7 @@
   </a>
 </p>
 
-Ruckig generates trajectories on-the-fly, allowing robots and machines to react instantaneously to sensor input. Ruckig calculates a trajectory to a *target* waypoint (with position, velocity, and acceleration) starting from *any* initial state limited by velocity, acceleration, and jerk constraints. Besides the target state, Ruckig allows to define intermediate positions for waypoint following. For state-to-state motions, Ruckig guarantees a time-optimal solution. With intermediate waypoints, Ruckig calculates the path and its time parametrization jointly, resulting in significantly faster trajectories compared to traditional methods.
+Ruckig generates trajectories on-the-fly, allowing robots and machines to react instantaneously to sensor teleop. Ruckig calculates a trajectory to a *target* waypoint (with position, velocity, and acceleration) starting from *any* initial state limited by velocity, acceleration, and jerk constraints. Besides the target state, Ruckig allows to define intermediate positions for waypoint following. For state-to-state motions, Ruckig guarantees a time-optimal solution. With intermediate waypoints, Ruckig calculates the path and its time parametrization jointly, resulting in significantly faster trajectories compared to traditional methods.
 
 More information can be found at [ruckig.com](https://ruckig.com) and in the corresponding paper [Jerk-limited Real-time Trajectory Generation with Arbitrary Target States](https://arxiv.org/abs/2105.04830), accepted for the *Robotics: Science and Systems (RSS), 2021* conference.
 
@@ -68,35 +68,35 @@ First, you'll need to create a Ruckig instance with the number of DoFs as a temp
 Ruckig<6> ruckig {0.001}; // Number DoFs; control cycle in [s]
 ```
 
-The input type has 3 blocks of data: the *current* state, the *target* state and the corresponding kinematic *limits*.
+The teleop type has 3 blocks of data: the *current* state, the *target* state and the corresponding kinematic *limits*.
 
 ```.cpp
-InputParameter<6> input; // Number DoFs
-input.current_position = {0.2, ...};
-input.current_velocity = {0.1, ...};
-input.current_acceleration = {0.1, ...};
-input.target_position = {0.5, ...};
-input.target_velocity = {-0.1, ...};
-input.target_acceleration = {0.2, ...};
-input.max_velocity = {0.4, ...};
-input.max_acceleration = {1.0, ...};
-input.max_jerk = {4.0, ...};
+InputParameter<6> teleop; // Number DoFs
+teleop.current_position = {0.2, ...};
+teleop.current_velocity = {0.1, ...};
+teleop.current_acceleration = {0.1, ...};
+teleop.target_position = {0.5, ...};
+teleop.target_velocity = {-0.1, ...};
+teleop.target_acceleration = {0.2, ...};
+teleop.max_velocity = {0.4, ...};
+teleop.max_acceleration = {1.0, ...};
+teleop.max_jerk = {4.0, ...};
 
 OutputParameter<6> output; // Number DoFs
 ```
 
-If you only want to have a acceleration-constrained trajectory, you can also omit the `max_jerk` as well as the `current` and `target_acceleration` value. Given all input and output resources, we can iterate over the trajectory at each discrete time step. For most applications, this loop must run within a real-time thread and controls the actual hardware.
+If you only want to have a acceleration-constrained trajectory, you can also omit the `max_jerk` as well as the `current` and `target_acceleration` value. Given all teleop and output resources, we can iterate over the trajectory at each discrete time step. For most applications, this loop must run within a real-time thread and controls the actual hardware.
 
 ```.cpp
-while (ruckig.update(input, output) == Result::Working) {
+while (ruckig.update(teleop, output) == Result::Working) {
   // Make use of the new state here!
   // e.g. robot->setJointPositions(output.new_position);
 
-  output.pass_to_input(input); // Don't forget this!
+  output.pass_to_input(teleop); // Don't forget this!
 }
 ```
 
-Within the control loop, you need to update the *current state* of the input parameter according to the calculated trajectory. Therefore, the `pass_to_input` method copies the new kinematic state of the output to the current kinematic state of the input parameter. If (in the next step) the current state is not the expected, pre-calculated trajectory, Ruckig will calculate a new trajectory based on the novel input. When the trajectory has reached the target state, the `update` function will return `Result::Finished`.
+Within the control loop, you need to update the *current state* of the teleop parameter according to the calculated trajectory. Therefore, the `pass_to_input` method copies the new kinematic state of the output to the current kinematic state of the teleop parameter. If (in the next step) the current state is not the expected, pre-calculated trajectory, Ruckig will calculate a new trajectory based on the novel teleop. When the trajectory has reached the target state, the `update` function will return `Result::Finished`.
 
 
 ### Intermediate Waypoints
@@ -104,12 +104,12 @@ Within the control loop, you need to update the *current state* of the input par
 The Ruckig Community Version includes built-in support for intermediate waypoints, using our cloud API for remote calculation. Of course, the Ruckig Pro version is fully local. To allocate the necessary memory for a variable number of waypoints beforehand, we need to pass the maximum number of waypoints to Ruckig via
 ```.cpp
 Ruckig<6> ruckig {0.001, 8};
-InputParameter<6> input {8};
+InputParameter<6> teleop {8};
 OutputParameter<6> output {8};
 ```
-The `InputParameter` class takes the number of waypoints as an optional input, however usually you will fill in the values (and therefore reserve its memory) yourself. Then you're ready to set intermediate via points by
+The `InputParameter` class takes the number of waypoints as an optional teleop, however usually you will fill in the values (and therefore reserve its memory) yourself. Then you're ready to set intermediate via points by
 ```.cpp
-input.intermediate_positions = {
+teleop.intermediate_positions = {
   {0.2, ...},
   {0.8, ...},
 };
@@ -118,12 +118,12 @@ As soon as at least one intermediate positions is given, the Ruckig Community Ve
 
 When using *intermediate positions*, both the underlying motion planning problem as well as its calculation changes significantly. In particular, there are some fundamental limitations for jerk-limited online trajectory generation regarding the usage of waypoints. Please find more information about these limitations [here](https://docs.ruckig.com/md_pages_2__intermediate__waypoints.html), and in general we recommend to use
 ```.cpp
-input.intermediate_positions = ruckig.filter_intermediate_positions(input.intermediate_positions, {0.1, ...});
+teleop.intermediate_positions = ruckig.filter_intermediate_positions(teleop.intermediate_positions, {0.1, ...});
 ```
 to filter waypoints according to a (high) threshold distance. Setting *interrupt_calculation_duration* makes sure to be real-time capable by refining the solution in the next control invocation. Note that this is a soft interruption of the calculation. Currently, no minimum or discrete durations are supported when using intermediate positions.
 
 
-### Input Parameter
+### teleop Parameter
 
 To go into more detail, the *InputParameter* type has following members:
 
@@ -174,18 +174,18 @@ On top of the current state, target state, and constraints, Ruckig allows for a 
 We refer to the [API documentation](https://docs.ruckig.com/namespaceruckig.html) of the enumerations within the `ruckig` namespace for all available options.
 
 
-### Input Validation
+### teleop Validation
 
 To check that Ruckig is able to generate a trajectory before the actual calculation step,
 ```.cpp
-ruckig.validate_input(input, check_current_state_within_limits=false, check_target_state_within_limits=true);
+ruckig.validate_input(teleop, check_current_state_within_limits=false, check_target_state_within_limits=true);
 // returns true or throws
 ```
-throws an error with a detailed reason if an input is not valid. You can also set the default template parameter to false via `ruckig.validate_input<false>(...)` to just return a boolean true or false. The two boolean arguments check that the current or target state are within the limits. The check includes a typical catch of jerk-limited trajectory generation: When the current state is at maximal velocity, any positive acceleration will inevitable lead to a velocity violation *at a future timestep*. In general, this condition is fulfilled when
+throws an error with a detailed reason if an teleop is not valid. You can also set the default template parameter to false via `ruckig.validate_input<false>(...)` to just return a boolean true or false. The two boolean arguments check that the current or target state are within the limits. The check includes a typical catch of jerk-limited trajectory generation: When the current state is at maximal velocity, any positive acceleration will inevitable lead to a velocity violation *at a future timestep*. In general, this condition is fulfilled when
 ```
 Abs(acceleration) <= Sqrt(2 * max_jerk * (max_velocity - Abs(velocity))).
 ```
-If both arguments are set to true, the calculated trajectory is guaranteed to be *within the kinematic limits throughout* its duration. Also, note that there are range constraints of the input due to numerical reasons, see below for more details.
+If both arguments are set to true, the calculated trajectory is guaranteed to be *within the kinematic limits throughout* its duration. Also, note that there are range constraints of the teleop due to numerical reasons, see below for more details.
 
 
 ### Result Type
@@ -239,7 +239,7 @@ Again, we refer to the [API documentation](https://docs.ruckig.com) for the exac
 
 Ruckig also supports an offline approach for calculating a trajectory:
 ```.cpp
-result = ruckig.calculate(input, trajectory);
+result = ruckig.calculate(teleop, trajectory);
 ```
 When only using this method, the `Ruckig` constructor does not need a control cycle (`delta_time`) as an argument. However if given, Ruckig supports stepping through the trajectory with
 ```.cpp
@@ -261,26 +261,26 @@ Trackig<1> trackig {0.01};  // control cycle
 ```
 and set the current state as well as the kinematic constraints via
 ```.cpp
-input.current_position = {0.0};
-input.current_velocity = {0.0};
-input.current_acceleration = {0.0};
-input.max_velocity = {0.8};
-input.max_acceleration = {2.0};
-input.max_jerk = {5.0};
+teleop.current_position = {0.0};
+teleop.current_velocity = {0.0};
+teleop.current_acceleration = {0.0};
+teleop.max_velocity = {0.8};
+teleop.max_acceleration = {2.0};
+teleop.max_jerk = {5.0};
 ```
 Then, we can track a signal in an online manner within the real-time control loop
 ```.cpp
 for (double t = 0; t < 10.0; t += trackig.delta_time) {
   auto target_state = signal(t); // signal returns position, velocity, and acceleration
-  auto res = trackig.update(target_state, input, output);
+  auto res = trackig.update(target_state, teleop, output);
   // Make use of the smooth target motion here (e.g. output.new_position)
 
-  output.pass_to_input(input);
+  output.pass_to_input(teleop);
 }
 ```
 Please find a complete example [here](https://github.com/pantor/ruckig/blob/main/examples/13_tracking.cpp). This functionality can also be used in an offline manner, e.g. when the entire signal is known beforehand. Here, we call the
 ```.cpp
-smooth_trajectory = trackig.calculate_trajectory(target_states, input);
+smooth_trajectory = trackig.calculate_trajectory(target_states, teleop);
 ```
 method with the trajectory given as a `std::vector` of target states. The Tracking interface is available in the Ruckig Pro version.
 
@@ -291,7 +291,7 @@ So far, we have told Ruckig the number of DoFs as a template parameter. If you d
 
 ```.cpp
 Ruckig<DynamicDOFs> ruckig {6, 0.001};
-InputParameter<DynamicDOFs> input {6};
+InputParameter<DynamicDOFs> teleop {6};
 OutputParameter<DynamicDOFs> output {6};
 ```
 
@@ -308,7 +308,7 @@ Ruckig supports custom vector types to make interfacing with your code even easi
 and then call the constructors with the `ruckig::EigenVector` parameter.
 ```.cpp
 Ruckig<6, EigenVector> ruckig {0.001};
-InputParameter<6, EigenVector> input;
+InputParameter<6, EigenVector> teleop;
 OutputParameter<6, EigenVector> output;
 ```
 Now every in- and output of Ruckig's API (such as `current_position`, `new_position` or `max_jerk`) are Eigen types! To define completely custom vector types, you can pass a C++ [template template parameter](https://en.cppreference.com/w/cpp/language/template_parameters) to the constructor. This template template parameter needs to fulfill a range of template arguments and methods:
@@ -329,14 +329,14 @@ Note that `DynamicDOFs` corresponds to `DOFs = 0`. We've included a range of exa
 
 ## Tests and Numerical Stability
 
-The current test suite validates over 5.000.000.000 random trajectories as well as many additional edge cases. The numerical exactness is tested for the final position and final velocity to be within `1e-8`, for the final acceleration to be within `1e-10`, and for the velocity, acceleration and jerk limit to be within of a numerical error of `1e-12`. These are absolute values - we suggest to scale your input so that these correspond to your required precision of the system. For example, for most real-world systems we suggest to use input values in `[m]` (instead of e.g. `[mm]`), as `1e-8m` is sufficient precise for practical trajectory generation. Furthermore, all kinematic limits should be below `1e9`. The maximal supported trajectory duration is `7e3`. Note that Ruckig will also output values outside of this range, there is however no guarantee for correctness.
+The current test suite validates over 5.000.000.000 random trajectories as well as many additional edge cases. The numerical exactness is tested for the final position and final velocity to be within `1e-8`, for the final acceleration to be within `1e-10`, and for the velocity, acceleration and jerk limit to be within of a numerical error of `1e-12`. These are absolute values - we suggest to scale your teleop so that these correspond to your required precision of the system. For example, for most real-world systems we suggest to use teleop values in `[m]` (instead of e.g. `[mm]`), as `1e-8m` is sufficient precise for practical trajectory generation. Furthermore, all kinematic limits should be below `1e9`. The maximal supported trajectory duration is `7e3`. Note that Ruckig will also output values outside of this range, there is however no guarantee for correctness.
 
-The Ruckig Pro version has additional tools to increase the numerical range and improve reliability. For example, the`position_scale` and `time_scale` parameter of the `Calculator` class change the internal representation of the input parameters.
+The Ruckig Pro version has additional tools to increase the numerical range and improve reliability. For example, the`position_scale` and `time_scale` parameter of the `Calculator` class change the internal representation of the teleop parameters.
 ```.cpp
 Ruckig<1> ruckig;  // Works also for Trackig
 
-ruckig.calculator.position_scale = 1e2;  // Scales all positions in the input parameters
-ruckig.calculator.time_scale = 1e3;  // Scale all times in the input parameters
+ruckig.calculator.position_scale = 1e2;  // Scales all positions in the teleop parameters
+ruckig.calculator.time_scale = 1e3;  // Scale all times in the teleop parameters
 ```
 This way, you can easily achieve the requirements above even for very high jerk limits or very long trajectories. Note that the scale parameters don't effect the resulting trajectory - they are for internal calculation only.
 

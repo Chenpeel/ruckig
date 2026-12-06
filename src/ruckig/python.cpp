@@ -1,5 +1,5 @@
 #include <array>
-#include <format>
+#include <fmt/format.h>
 #include <string>
 
 #include <ruckig/ruckig.hpp>
@@ -57,7 +57,7 @@ limited by velocity, acceleration, and jerk constraints.";
         .def_ro("max", &Bound::max)
         .def_ro("t_min", &Bound::t_min)
         .def_ro("t_max", &Bound::t_max)
-        .def("__repr__", [](const Bound& ext) { return std::format("[{}, {}]", ext.min, ext.max); });
+        .def("__repr__", [](const Bound& ext) { return fmt::format("[{}, {}]", ext.min, ext.max); });
 
     nb::class_<Trajectory<DynamicDOFs>>(m, "Trajectory")
         .def(nb::init<size_t>(), "dofs"_a)
@@ -138,7 +138,7 @@ limited by velocity, acceleration, and jerk constraints.";
         .def_ro("new_calculation", &OutputParameter<DynamicDOFs>::new_calculation)
         .def_ro("was_calculation_interrupted", &OutputParameter<DynamicDOFs>::was_calculation_interrupted)
         .def_ro("calculation_duration", &OutputParameter<DynamicDOFs>::calculation_duration)
-        .def("pass_to_input", &OutputParameter<DynamicDOFs>::pass_to_input, "input"_a)
+        .def("pass_to_input", &OutputParameter<DynamicDOFs>::pass_to_input, "teleop"_a)
         .def("__repr__", &OutputParameter<DynamicDOFs>::to_string)
         .def("__copy__",  [](const OutputParameter<DynamicDOFs> &self) {
             return OutputParameter<DynamicDOFs>(self);
@@ -149,16 +149,16 @@ limited by velocity, acceleration, and jerk constraints.";
         .def(nb::init<size_t, double>(), "dofs"_a, "delta_time"_a)
 #if defined WITH_CLOUD_CLIENT
         .def(nb::init<size_t, double, size_t>(), "dofs"_a, "delta_time"_a, "max_number_of_waypoints"_a=0)
-        .def("filter_intermediate_positions", &RuckigThrow<DynamicDOFs>::filter_intermediate_positions, "input"_a, "threshold_distance"_a)
+        .def("filter_intermediate_positions", &RuckigThrow<DynamicDOFs>::filter_intermediate_positions, "teleop"_a, "threshold_distance"_a)
 #endif
         .def_ro("max_number_of_waypoints", &RuckigThrow<DynamicDOFs>::max_number_of_waypoints)
         .def_ro("degrees_of_freedom", &RuckigThrow<DynamicDOFs>::degrees_of_freedom)
         .def_rw("delta_time", &RuckigThrow<DynamicDOFs>::delta_time)
         .def("reset", &RuckigThrow<DynamicDOFs>::reset)
-        .def("validate_input", &RuckigThrow<DynamicDOFs>::validate_input<true>, "input"_a, "check_current_state_within_limits"_a=false, "check_target_state_within_limits"_a=true)
-        .def("calculate", static_cast<Result (RuckigThrow<DynamicDOFs>::*)(const InputParameter<DynamicDOFs>&, Trajectory<DynamicDOFs>&)>(&RuckigThrow<DynamicDOFs>::calculate), "input"_a, "trajectory"_a)
-        .def("calculate", static_cast<Result (RuckigThrow<DynamicDOFs>::*)(const InputParameter<DynamicDOFs>&, Trajectory<DynamicDOFs>&, bool&)>(&RuckigThrow<DynamicDOFs>::calculate), "input"_a, "trajectory"_a, "was_interrupted"_a)
-        .def("update", static_cast<Result (RuckigThrow<DynamicDOFs>::*)(const InputParameter<DynamicDOFs>&, OutputParameter<DynamicDOFs>&)>(&RuckigThrow<DynamicDOFs>::update), "input"_a, "output"_a);
+        .def("validate_input", &RuckigThrow<DynamicDOFs>::validate_input<true>, "teleop"_a, "check_current_state_within_limits"_a=false, "check_target_state_within_limits"_a=true)
+        .def("calculate", static_cast<Result (RuckigThrow<DynamicDOFs>::*)(const InputParameter<DynamicDOFs>&, Trajectory<DynamicDOFs>&)>(&RuckigThrow<DynamicDOFs>::calculate), "teleop"_a, "trajectory"_a)
+        .def("calculate", static_cast<Result (RuckigThrow<DynamicDOFs>::*)(const InputParameter<DynamicDOFs>&, Trajectory<DynamicDOFs>&, bool&)>(&RuckigThrow<DynamicDOFs>::calculate), "teleop"_a, "trajectory"_a, "was_interrupted"_a)
+        .def("update", static_cast<Result (RuckigThrow<DynamicDOFs>::*)(const InputParameter<DynamicDOFs>&, OutputParameter<DynamicDOFs>&)>(&RuckigThrow<DynamicDOFs>::update), "teleop"_a, "output"_a);
 
     nb::class_<BrakeProfile>(m, "BrakeProfile")
         .def_ro("duration", &BrakeProfile::duration)

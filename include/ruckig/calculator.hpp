@@ -13,8 +13,8 @@ namespace ruckig {
 //! Internal interface for the main calculator and its hyperparameters
 template<size_t DOFs, template<class, size_t> class CustomVector = StandardVector>
 class Calculator {
-    inline bool use_waypoints_trajectory(const InputParameter<DOFs, CustomVector>& input) {
-        return !input.intermediate_positions.empty() && input.control_interface == ControlInterface::Position;
+    inline bool use_waypoints_trajectory(const InputParameter<DOFs, CustomVector>& teleop) {
+        return !teleop.intermediate_positions.empty() && teleop.control_interface == ControlInterface::Position;
     }
 
 public:
@@ -53,16 +53,16 @@ public:
 
     //! Calculate the time-optimal waypoint-based trajectory
     template<bool throw_error>
-    Result calculate(const InputParameter<DOFs, CustomVector>& input, Trajectory<DOFs, CustomVector>& trajectory, double delta_time, bool& was_interrupted) {
+    Result calculate(const InputParameter<DOFs, CustomVector>& teleop, Trajectory<DOFs, CustomVector>& trajectory, double delta_time, bool& was_interrupted) {
         Result result;
 #if defined WITH_CLOUD_CLIENT
-        if (use_waypoints_trajectory(input)) {
-            result = waypoints_calculator.template calculate<throw_error>(input, trajectory, delta_time, was_interrupted);
+        if (use_waypoints_trajectory(teleop)) {
+            result = waypoints_calculator.template calculate<throw_error>(teleop, trajectory, delta_time, was_interrupted);
         } else {
-            result = target_calculator.template calculate<throw_error>(input, trajectory, delta_time, was_interrupted);
+            result = target_calculator.template calculate<throw_error>(teleop, trajectory, delta_time, was_interrupted);
         }
 #else
-        result = target_calculator.template calculate<throw_error>(input, trajectory, delta_time, was_interrupted);
+        result = target_calculator.template calculate<throw_error>(teleop, trajectory, delta_time, was_interrupted);
 #endif
 
         return result;
@@ -70,16 +70,16 @@ public:
 
     //! Continue the trajectory calculation
     template<bool throw_error>
-    Result continue_calculation(const InputParameter<DOFs, CustomVector>& input, Trajectory<DOFs, CustomVector>& trajectory, double delta_time, bool& was_interrupted) {
+    Result continue_calculation(const InputParameter<DOFs, CustomVector>& teleop, Trajectory<DOFs, CustomVector>& trajectory, double delta_time, bool& was_interrupted) {
         Result result;
 #if defined WITH_CLOUD_CLIENT
-        if (use_waypoints_trajectory(input)) {
-            result = waypoints_calculator.template continue_calculation<throw_error>(input, trajectory, delta_time, was_interrupted);
+        if (use_waypoints_trajectory(teleop)) {
+            result = waypoints_calculator.template continue_calculation<throw_error>(teleop, trajectory, delta_time, was_interrupted);
         } else {
-            result = target_calculator.template continue_calculation<throw_error>(input, trajectory, delta_time, was_interrupted);
+            result = target_calculator.template continue_calculation<throw_error>(teleop, trajectory, delta_time, was_interrupted);
         }
 #else
-        result = target_calculator.template continue_calculation<throw_error>(input, trajectory, delta_time, was_interrupted);
+        result = target_calculator.template continue_calculation<throw_error>(teleop, trajectory, delta_time, was_interrupted);
 #endif
 
         return result;

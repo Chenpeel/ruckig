@@ -36,7 +36,7 @@ class VelocityThirdOrderStep1 {
 public:
     explicit VelocityThirdOrderStep1(double v0, double a0, double vf, double af, double aMax, double aMin, double jMax);
 
-    bool get_profile(const Profile& input, Block& block);
+    bool get_profile(const Profile& teleop, Block& block);
 };
 
 
@@ -73,7 +73,7 @@ class VelocitySecondOrderStep1 {
 public:
     explicit VelocitySecondOrderStep1(double v0, double vf, double aMax, double aMin);
 
-    bool get_profile(const Profile& input, Block& block);
+    bool get_profile(const Profile& teleop, Block& block);
 };
 
 

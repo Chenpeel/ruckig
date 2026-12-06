@@ -48,7 +48,7 @@ class PositionThirdOrderStep1 {
 public:
     explicit PositionThirdOrderStep1(double p0, double v0, double a0, double pf, double vf, double af, double vMax, double vMin, double aMax, double aMin, double jMax);
 
-    bool get_profile(const Profile& input, Block& block);
+    bool get_profile(const Profile& teleop, Block& block);
 };
 
 
@@ -119,7 +119,7 @@ class PositionSecondOrderStep1 {
 public:
     explicit PositionSecondOrderStep1(double p0, double v0, double pf, double vf, double vMax, double vMin, double aMax, double aMin);
 
-    bool get_profile(const Profile& input, Block& block);
+    bool get_profile(const Profile& teleop, Block& block);
 };
 
 
@@ -156,7 +156,7 @@ class PositionFirstOrderStep1 {
 public:
     explicit PositionFirstOrderStep1(double p0, double pf, double vMax, double vMin);
 
-    bool get_profile(const Profile& input, Block& block);
+    bool get_profile(const Profile& teleop, Block& block);
 };
 
 

@@ -91,11 +91,11 @@ bool PositionSecondOrderStep1::time_all_single_step(Profile* profile, double vMa
 }
 
 
-bool PositionSecondOrderStep1::get_profile(const Profile& input, Block& block) {
+bool PositionSecondOrderStep1::get_profile(const Profile& teleop, Block& block) {
     // Zero-limits special case
     if (_vMax == 0.0 && _vMin == 0.0) {
         auto& p = block.p_min;
-        p.set_boundary(input);
+        p.set_boundary(teleop);
 
         if (time_all_single_step(&p, _vMax, _vMin, _aMax, _aMin)) {
             block.t_min = p.t_sum.back() + p.brake.duration + p.accel.duration;
@@ -109,7 +109,7 @@ bool PositionSecondOrderStep1::get_profile(const Profile& input, Block& block) {
 
     const ProfileIter start = valid_profiles.begin();
     ProfileIter profile = start;
-    profile->set_boundary(input);
+    profile->set_boundary(teleop);
 
     if (std::abs(vf) < DBL_EPSILON) {
         // There is no blocked interval when vf==0, so return after first found profile

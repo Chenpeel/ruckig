@@ -36,23 +36,23 @@ TargetState<1> model_sinus(double t, double ramp_vel=0.4) {
 
 
 int main() {
-    // Create instances: the Trackig OTG as well as input and output parameters
+    // Create instances: the Trackig OTG as well as teleop and output parameters
     Trackig<1> otg(0.01);  // control cycle
-    InputParameter<1> input;
+    InputParameter<1> teleop;
     OutputParameter<1> output;
 
-    // Set input parameters
-    input.current_position = {0.0};
-    input.current_velocity = {0.0};
-    input.current_acceleration = {0.0};
+    // Set teleop parameters
+    teleop.current_position = {0.0};
+    teleop.current_velocity = {0.0};
+    teleop.current_acceleration = {0.0};
 
-    input.max_velocity = {0.8};
-    input.max_acceleration = {2.0};
-    input.max_jerk = {5.0};
+    teleop.max_velocity = {0.8};
+    teleop.max_acceleration = {2.0};
+    teleop.max_jerk = {5.0};
 
     // Optional minimum and maximum position
-    input.min_position = {-2.5};
-    input.max_position = {2.5};
+    teleop.min_position = {-2.5};
+    teleop.max_position = {2.5};
 
     otg.reactiveness = 1.0; // default value, should be in [0, 1]
 
@@ -60,9 +60,9 @@ int main() {
     std::cout << "target | follow" << std::endl;
     for (size_t t = 0; t < 500; t += 1) {
         const TargetState<1> target_state = model_ramp(otg.delta_time * t);
-        const Result res = otg.update(target_state, input, output);
+        const Result res = otg.update(target_state, teleop, output);
         std::cout << join(target_state.position) << " " << join(output.new_position) << std::endl;
 
-        output.pass_to_input(input);
+        output.pass_to_input(teleop);
     }
 }

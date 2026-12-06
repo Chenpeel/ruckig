@@ -149,7 +149,7 @@ inline PositiveSet<double, 3> solve_cubic(double a, double b, double c, double d
 }
 
 // Solve resolvent eqaution of corresponding Quartic equation
-// The input x must be of length 3
+// The teleop x must be of length 3
 // Number of zeros are returned
 inline int solve_resolvent(std::array<double, 3>& x, double a, double b, double c) {
     constexpr double cos120 = -0.50;

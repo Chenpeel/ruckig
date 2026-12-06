@@ -76,14 +76,14 @@ public:
     }
 #endif
 
-    void pass_to_input(InputParameter<DOFs, CustomVector>& input) const {
-        input.current_position = new_position;
-        input.current_velocity = new_velocity;
-        input.current_acceleration = new_acceleration;
+    void pass_to_input(InputParameter<DOFs, CustomVector>& teleop) const {
+        teleop.current_position = new_position;
+        teleop.current_velocity = new_velocity;
+        teleop.current_acceleration = new_acceleration;
 
         // Remove first intermediate waypoint if section did change
-        if (did_section_change && !input.intermediate_positions.empty()) {
-            input.intermediate_positions.erase(input.intermediate_positions.begin());
+        if (did_section_change && !teleop.intermediate_positions.empty()) {
+            teleop.intermediate_positions.erase(teleop.intermediate_positions.begin());
         }
     }
 

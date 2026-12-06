@@ -1,7 +1,7 @@
 #pragma once
 
 #include <algorithm>
-#include <format>
+#include <fmt/format.h>
 #include <limits>
 #include <numeric>
 #include <optional>
@@ -147,12 +147,12 @@ public:
     }
 
     std::string to_string() const {
-        std::string result = std::format("[{} ", t_min);
+        std::string result = fmt::format("[{} ", t_min);
         if (a) {
-            result += std::format("{}] [{} ", a->left, a->right);
+            result += fmt::format("{}] [{} ", a->left, a->right);
         }
         if (b) {
-            result += std::format("{}] [{} ", b->left, b->right);
+            result += fmt::format("{}] [{} ", b->left, b->right);
         }
         return result + "-";
     }
